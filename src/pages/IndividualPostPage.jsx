@@ -2,9 +2,11 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router";
 import CommentForm from "../components/CommentForm";
+import { useAuth } from "../context/AuthContext";
 
 function IndividualPostPage({ commentsByPost, addComment }) {
   const { id } = useParams();
+  const { isAuthenticated } = useAuth();
 
   const [post, setPost] = useState(null);
   const [author, setAuthor] = useState(null);
@@ -102,7 +104,7 @@ function IndividualPostPage({ commentsByPost, addComment }) {
     return (
       <main className="blog-container">
         <p role="alert">{error}</p>
-        <Link to="/">Back to Blog Posts</Link>
+        <Link to="/blog">Back to Blog Posts</Link>
       </main>
     );
   }
@@ -117,7 +119,7 @@ function IndividualPostPage({ commentsByPost, addComment }) {
     <main className="blog-container">
       <article className="blog-post">
 
-        <Link to="/" className="back-link">
+        <Link to="/blog" className="back-link">
           ← Back to Blog Posts
         </Link>
 
@@ -132,10 +134,26 @@ function IndividualPostPage({ commentsByPost, addComment }) {
 
         <hr />
 
-        <CommentForm
-        postId={id}
-          onAddComment={(newComment) => addComment(id, newComment)}
-        />
+        {/* Only authenticated users can leave comments */}
+        {isAuthenticated ? (
+          <CommentForm
+            postId={id}
+            onAddComment={(newComment) => addComment(id, newComment)}
+          />
+        ) : (
+          <div className="comment-login-message">
+            <h2>Join the Conversation</h2>
+
+            <p>
+              Please log in to leave a comment and share
+              your thoughts with the community.
+            </p>
+
+            <Link to="/login" className="comment-login-button">
+              Login to Comment
+            </Link>
+          </div>
+        )}
 
         <section className="comment-list">
           <h2>Comments</h2>

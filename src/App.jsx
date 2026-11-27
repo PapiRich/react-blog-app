@@ -1,14 +1,19 @@
+
 import { useState } from "react";
 import { BrowserRouter, Routes, Route } from "react-router";
 
 import Header from "./components/Header";
 import Footer from "./components/Footer";
+import ProtectedRoute from "./components/ProtectedRoute";
 
+import HomePage from "./pages/HomePage";
+import LoginPage from "./pages/LoginPage";
 import BlogPostsPage from "./pages/BlogPostsPage";
 import IndividualPostPage from "./pages/IndividualPostPage";
 import ContactPage from "./pages/ContactPage";
 
 import { ThemeProvider, useTheme } from "./context/ThemeContext";
+import { AuthProvider } from "./context/AuthContext";
 
 import "./App.css";
 
@@ -30,7 +35,18 @@ function AppContent() {
       <Header />
 
       <Routes>
-        <Route path="/" element={<BlogPostsPage />} />
+        <Route path="/" element={<HomePage />} />
+
+        <Route path="/login" element={<LoginPage />} />
+
+        <Route
+          path="/blog"
+          element={
+            <ProtectedRoute>
+              <BlogPostsPage />
+            </ProtectedRoute>
+          }
+        />
 
         <Route
           path="/post/:id"
@@ -63,9 +79,11 @@ function AppContent() {
 function App() {
   return (
     <ThemeProvider>
-      <BrowserRouter>
-        <AppContent />
-      </BrowserRouter>
+      <AuthProvider>
+        <BrowserRouter>
+          <AppContent />
+        </BrowserRouter>
+      </AuthProvider>
     </ThemeProvider>
   );
 }
